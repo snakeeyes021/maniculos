@@ -1,0 +1,19 @@
+/* Maniculos styling */
+
+.color-swatch-grid button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 2px;
+}
+
+textview.maniculos-text,
+textview.maniculos-text > text {
+  background: none;
+  padding: 0;
+  font-weight: bold;
+}
+
+textview.maniculos-text {
+  outline: 1px dashed alpha(currentColor, 0.8);
+  outline-offset: 3px;
+}

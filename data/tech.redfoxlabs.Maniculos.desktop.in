@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Maniculos
+GenericName=Screenshot Markup
+Comment=Crop, draw on, label and redact screenshots
+Exec=maniculos %U
+Icon=tech.redfoxlabs.Maniculos
+Terminal=false
+Type=Application
+Categories=GNOME;GTK;Graphics;2DGraphics;RasterGraphics;
+Keywords=Screenshot;Markup;Annotate;Draw;Arrow;Highlight;Crop;Blur;Pixelate;Redact;
+MimeType=image/png;image/jpeg;image/webp;image/gif;image/bmp;image/tiff;
+StartupNotify=true
+DBusActivatable=true

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/tech/redfoxlabs/Maniculos">
+    <file preprocess="xml-stripblanks">window.ui</file>
+    <file>style.css</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-pen-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-highlighter-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-arrow-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-rectangle-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-text-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-blur-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-pixelate-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-crop-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-rotate-left-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/maniculos-rotate-right-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/apps/tech.redfoxlabs.Maniculos-symbolic.svg</file>
+  </gresource>
+</gresources>

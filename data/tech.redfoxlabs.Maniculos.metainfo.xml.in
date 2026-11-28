@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>tech.redfoxlabs.Maniculos</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Maniculos</name>
+  <summary>Mark up screenshots</summary>
+  <description>
+    <p>
+      Maniculos opens a screenshot from the clipboard or a file so you can mark it up and copy it straight back out.
+    </p>
+    <ul>
+      <li>Crop and rotate</li>
+      <li>Pen and highlighter in any colour and size</li>
+      <li>Arrows, rectangles and text</li>
+      <li>Blur or pixelate to hide private details</li>
+      <li>Undo and redo for every change</li>
+      <li>Copy to the clipboard or save as PNG</li>
+    </ul>
+  </description>
+
+  <developer id="tech.redfoxlabs">
+    <name>Matthew Samson (Red Fox Labs)</name>
+  </developer>
+
+  <translation type="gettext">maniculos</translation>
+  <launchable type="desktop-id">tech.redfoxlabs.Maniculos.desktop</launchable>
+  <content_rating type="oars-1.1" />
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#e01b24</color>
+    <color type="primary" scheme_preference="dark">#c01c28</color>
+  </branding>
+
+  <releases>
+    <release version="0.1.0" date="2026-11-28">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

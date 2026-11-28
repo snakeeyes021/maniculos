@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <template class="ManiculosWindow" parent="AdwApplicationWindow">
+    <property name="title" translatable="yes">Maniculos</property>
+    <property name="default-width">1000</property>
+    <property name="default-height">700</property>
+    <property name="width-request">360</property>
+    <property name="height-request">300</property>
+    <property name="content">
+      <object class="AdwToastOverlay" id="toast_overlay">
+        <property name="child">
+          <object class="AdwToolbarView">
+            <child type="top">
+              <object class="AdwHeaderBar">
+                <child type="start">
+                  <object class="GtkButton">
+                    <property name="icon-name">document-open-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Open</property>
+                    <property name="action-name">win.open</property>
+                  </object>
+                </child>
+                <child type="start">
+                  <object class="GtkButton">
+                    <property name="icon-name">edit-paste-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Paste</property>
+                    <property name="action-name">win.paste</property>
+                  </object>
+                </child>
+                <child type="start">
+                  <object class="GtkBox">
+                    <property name="css-classes">linked</property>
+                    <property name="margin-start">6</property>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="icon-name">edit-undo-symbolic</property>
+                        <property name="tooltip-text" translatable="yes">Undo</property>
+                        <property name="action-name">win.undo</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="icon-name">edit-redo-symbolic</property>
+                        <property name="tooltip-text" translatable="yes">Redo</property>
+                        <property name="action-name">win.redo</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <property name="title-widget">
+                  <object class="AdwWindowTitle" id="window_title">
+                    <property name="title" translatable="yes">Maniculos</property>
+                  </object>
+                </property>
+                <child type="end">
+                  <object class="GtkMenuButton">
+                    <property name="icon-name">open-menu-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Main Menu</property>
+                    <property name="primary">True</property>
+                    <property name="menu-model">primary_menu</property>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkButton">
+                    <property name="icon-name">document-save-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Save As PNG</property>
+                    <property name="action-name">win.save</property>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkButton" id="copy_button">
+                    <property name="tooltip-text" translatable="yes">Copy Image to Clipboard</property>
+                    <property name="action-name">win.copy</property>
+                    <property name="css-classes">suggested-action</property>
+                    <property name="child">
+                      <object class="AdwButtonContent">
+                        <property name="icon-name">edit-copy-symbolic</property>
+                        <property name="label" translatable="yes">_Copy</property>
+                        <property name="use-underline">True</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="top">
+              <object class="GtkBox" id="tool_bar">
+                <property name="visible">False</property>
+                <property name="spacing">6</property>
+                <property name="margin-start">6</property>
+                <property name="margin-end">6</property>
+                <property name="margin-bottom">6</property>
+                <child>
+                  <object class="AdwToggleGroup" id="tool_group">
+                    <property name="css-classes">flat
+round</property>
+                    <property name="active-name">pen</property>
+                    <child>
+                      <object class="AdwToggle">
+                        <property name="name">pen</property>
+                        <property name="icon-name">maniculos-pen-symbolic</property>
+                        <property name="tooltip" translatable="yes">Pen</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwToggle">
+                        <property name="name">highlighter</property>
+                        <property name="icon-name">maniculos-highlighter-symbolic</property>
+                        <property name="tooltip" translatable="yes">Highlighter</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwToggle">
+                        <property name="name">arrow</property>
+                        <property name="icon-name">maniculos-arrow-symbolic</property>
+                        <property name="tooltip" translatable="yes">Arrow</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwToggle">
+                        <property name="name">rectangle</property>
+                        <property name="icon-name">maniculos-rectangle-symbolic</property>
+                        <property name="tooltip" translatable="yes">Rectangle</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwToggle">
+                        <property name="name">text</property>
+                        <property name="icon-name">maniculos-text-symbolic</property>
+                        <property name="tooltip" translatable="yes">Text</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwToggle">
+                        <property name="name">blur</property>
+                        <property name="icon-name">maniculos-blur-symbolic</property>
+                        <property name="tooltip" translatable="yes">Blur</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwToggle">
+                        <property name="name">pixelate</property>
+                        <property name="icon-name">maniculos-pixelate-symbolic</property>
+                        <property name="tooltip" translatable="yes">Pixelate</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwToggle">
+                        <property name="name">crop</property>
+                        <property name="icon-name">maniculos-crop-symbolic</property>
+                        <property name="tooltip" translatable="yes">Crop</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkSeparator">
+                    <property name="orientation">vertical</property>
+                    <property name="css-classes">spacer</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton">
+                    <property name="icon-name">maniculos-rotate-left-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Rotate Left</property>
+                    <property name="action-name">win.rotate-left</property>
+                    <property name="css-classes">flat</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton">
+                    <property name="icon-name">maniculos-rotate-right-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Rotate Right</property>
+                    <property name="action-name">win.rotate-right</property>
+                    <property name="css-classes">flat</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="hexpand">True</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="style_box">
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkMenuButton" id="color_button">
+                        <property name="tooltip-text" translatable="yes">Colour</property>
+                        <property name="always-show-arrow">True</property>
+                        <property name="css-classes">flat</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkDropDown" id="size_dropdown">
+                        <property name="tooltip-text" translatable="yes">Size</property>
+                        <property name="selected">1</property>
+                        <property name="css-classes">flat</property>
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">Small</item>
+                              <item translatable="yes">Medium</item>
+                              <item translatable="yes">Large</item>
+                              <item translatable="yes">Extra Large</item>
+                            </items>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="crop_box">
+                    <property name="visible">False</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="label" translatable="yes">C_ancel</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">win.crop-cancel</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="label" translatable="yes">C_rop</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">win.crop-apply</property>
+                        <property name="css-classes">suggested-action</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <property name="content">
+              <object class="GtkStack" id="stack">
+                <property name="transition-type">crossfade</property>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">empty</property>
+                    <property name="child">
+                      <object class="AdwStatusPage" id="empty_page">
+                        <property name="icon-name">tech.redfoxlabs.Maniculos-symbolic</property>
+                        <property name="title" translatable="yes">Mark Up a Screenshot</property>
+                        <property name="description" translatable="yes">Paste an image from the clipboard or open a file</property>
+                        <property name="child">
+                          <object class="GtkBox">
+                            <property name="orientation">vertical</property>
+                            <property name="spacing">12</property>
+                            <property name="halign">center</property>
+                            <child>
+                              <object class="GtkButton">
+                                <property name="label" translatable="yes">_Paste</property>
+                                <property name="use-underline">True</property>
+                                <property name="action-name">win.paste</property>
+                                <property name="css-classes">pill
+suggested-action</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton">
+                                <property name="label" translatable="yes">_Open…</property>
+                                <property name="use-underline">True</property>
+                                <property name="action-name">win.open</property>
+                                <property name="css-classes">pill</property>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">editor</property>
+                    <property name="child">
+                      <object class="GtkBox" id="canvas_box">
+                        <property name="css-classes">canvas-view</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+  <menu id="primary_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Keyboard Shortcuts</attribute>
+        <attribute name="action">app.shortcuts</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_About Maniculos</attribute>
+        <attribute name="action">app.about</attribute>
+      </item>
+    </section>
+  </menu>
+</interface>

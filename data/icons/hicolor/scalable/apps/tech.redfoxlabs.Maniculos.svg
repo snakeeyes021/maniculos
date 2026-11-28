@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Placeholder: the final icon is to be commissioned. -->
+  <defs>
+    <clipPath id="card">
+      <rect x="24" y="16" width="96" height="80" rx="8"/>
+    </clipPath>
+  </defs>
+  <!-- screenshot card -->
+  <rect x="24" y="22" width="96" height="80" rx="8" fill="#9a9996"/>
+  <rect x="24" y="16" width="96" height="80" rx="8" fill="#ffffff"/>
+  <g clip-path="url(#card)">
+    <rect x="24" y="16" width="96" height="16" fill="#deddda"/>
+    <circle cx="106" cy="24" r="3.5" fill="#9a9996"/>
+    <circle cx="95" cy="24" r="3.5" fill="#c0bfbc"/>
+  </g>
+  <rect x="40" y="42" width="66" height="6" rx="3" fill="#c0bfbc"/>
+  <rect x="62" y="56" width="42" height="6" rx="3" fill="#c0bfbc"/>
+  <rect x="40" y="70" width="60" height="6" rx="3" fill="#c0bfbc"/>
+  <rect x="40" y="84" width="40" height="6" rx="3" fill="#c0bfbc"/>
+  <!-- highlighter stroke in RedFox red -->
+  <path d="M60 52.5l48-1.5 1 14-48 1.5z" fill="#e01b24" opacity="0.6"/>
+  <!-- the manicule, pointing at the mark -->
+  <g stroke="#241f31" stroke-width="3" stroke-linejoin="round" fill="#f6f5f4">
+    <rect x="34" y="52" width="36" height="11" rx="5.5"/>
+    <rect x="36" y="62" width="15" height="8" rx="4"/>
+    <rect x="36" y="69" width="13" height="8" rx="4"/>
+    <rect x="36" y="76" width="11" height="8" rx="4"/>
+    <rect x="12" y="53" width="32" height="33" rx="9"/>
+    <rect x="24" y="45" width="22" height="9" rx="4.5"/>
+    <rect x="4" y="50" width="12" height="40" rx="3" fill="#deddda"/>
+  </g>
+</svg>

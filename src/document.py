@@ -31,8 +31,8 @@ SIZE_LEVELS = 4
 _PEN_WIDTHS = (2, 4, 7, 12)
 _HIGHLIGHTER_WIDTHS = (10, 16, 24, 36)
 _TEXT_SIZES = (14, 20, 30, 44)
-_PIXEL_BLOCKS = (8, 12, 18, 28)
-_BLUR_RADII = (6, 10, 16, 24)
+_PIXEL_BLOCKS = (10, 14, 20, 30)
+_BLUR_RADII = (12, 20, 30, 44)
 
 
 _serials = itertools.count(1)
@@ -166,7 +166,11 @@ class Document:
     def crop(self, rect):
         """Crop to (x, y, w, h) in image pixels. Returns False if the
         rectangle leaves nothing or covers the whole image."""
-        clamped = clamp_rect(rect, self.width, self.height)
+        # Snap the edges to the nearest pixel rather than growing outwards.
+        x, y, w, h = rect
+        x1, y1 = round(x), round(y)
+        clamped = clamp_rect((x1, y1, round(x + w) - x1, round(y + h) - y1),
+                             self.width, self.height)
         if clamped is None:
             return False
         x, y, w, h = clamped
