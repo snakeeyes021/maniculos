@@ -10,6 +10,7 @@
 # session bus, software rendering, no input method, no sound.
 #
 # Usage: tests/gui/run-headless.sh [OUTDIR]
+#        FLATPAK_BUILD_DIR=<flatpak-builder dir> tests/gui/run-headless.sh [OUTDIR]
 # Needs: cage, dbus-run-session, flatpak with org.gnome.Sdk//50 (to compile
 # the GResource bundle).
 
@@ -37,6 +38,7 @@ cleanup() {
     rm -rf -- "${PRIVATE:?}"
 }
 trap cleanup EXIT
+trap "exit 143" TERM INT HUP
 mkdir -p "${PRIVATE}/config" "${PRIVATE}/cache" "${PRIVATE}/data"
 
 unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
@@ -55,9 +57,30 @@ export PYTHONDONTWRITEBYTECODE=1
 
 DRIVER="${ROOT}/tests/gui/drive.py"
 GRES="${WORK}/gresource/maniculos.gresource"
+
+# With FLATPAK_BUILD_DIR set to a flatpak-builder build directory, run the
+# driver inside that build's GNOME runtime instead of with the host's GTK.
+if [ -n "${FLATPAK_BUILD_DIR:-}" ]; then
+    ENVS=()
+    for v in GSK_RENDERER LIBGL_ALWAYS_SOFTWARE GTK_IM_MODULE QT_IM_MODULE XMODIFIERS \
+             IBUS_ADDRESS SDL_AUDIODRIVER PULSE_SERVER PIPEWIRE_REMOTE GTK_A11Y \
+             GDK_DEBUG GTK_USE_PORTAL NO_AT_BRIDGE GIO_USE_VFS GSETTINGS_BACKEND \
+             ADW_DISABLE_PORTAL PYTHONDONTWRITEBYTECODE; do
+        ENVS+=("--env=${v}=${!v}")
+    done
+    PYTHON=(flatpak build --socket=wayland --socket=session-bus --share=ipc
+            --nofilesystem=host "${ENVS[@]}"
+            --filesystem="${ROOT}:ro" --filesystem="${OUTDIR}"
+            --filesystem="${WORK}/gresource:ro" --filesystem="${PRIVATE}"
+            "${FLATPAK_BUILD_DIR}" python3)
+else
+    PYTHON=(python3)
+fi
+
 status=0
 nice -n 15 ionice -c3 dbus-run-session --config-file="${ROOT}/tests/gui/session.conf" -- \
-    cage -- python3 "${DRIVER}" "${GRES}" "${OUTDIR}" || status=$?
+    cage -- "${PYTHON[@]}" "${DRIVER}" "${GRES}" "${OUTDIR}" || status=$?
 nice -n 15 ionice -c3 dbus-run-session --config-file="${ROOT}/tests/gui/session.conf" -- \
-    cage -- python3 "${DRIVER}" "${GRES}" "${OUTDIR}" "${PRIVATE}/Screenshot From 2026-11-28.png" || status=$?
+    cage -- "${PYTHON[@]}" "${DRIVER}" "${GRES}" "${OUTDIR}" \
+    "${PRIVATE}/Screenshot From 2026-11-28.png" || status=$?
 exit ${status}

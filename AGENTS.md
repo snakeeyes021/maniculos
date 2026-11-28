@@ -1,0 +1,54 @@
+# AGENTS.md: Maniculos engineering guide
+
+Maniculos (`tech.redfoxlabs.Maniculos`) is RedFox Labs' screenshot markup
+app: Python 3, GTK 4, libadwaita, Meson, Flatpak on the GNOME 50 runtime.
+Same layout and release path as Pianola.
+
+**Scope is fixed:** the eight features in `README.md`, and nothing more. Don't
+add tools beyond them (ellipse, line, numbered markers, stickers…).
+
+**Backlog:** known rough edges and planned work are in `docs/BACKLOG.md`.
+
+## Layout
+
+| File | What it holds |
+| --- | --- |
+| `src/document.py` | `Document`: base image, annotations, undo history, export |
+| `src/annotations.py` | Immutable annotation values: `Stroke`, `Arrow`, `Rectangle`, `Text`, `Redaction` |
+| `src/redact.py` | Pixelate and blur, both built on a box-averaged downscale |
+| `src/geometry.py` | Rect maths, crop handles, rotation maps |
+| `src/imageio.py` | Cairo surface ⇄ `Gdk.Texture`, clipboard, file loading |
+| `src/canvas.py` | `Canvas` (a `Gtk.Overlay`): drawing, pointer input, crop UI, text box |
+| `src/window.py`, `src/window.ui` | Main window, actions, tool row |
+| `src/main.py` | `Adw.Application`, accelerators, About, shortcuts |
+| `tests/` | pytest model tests (no display) |
+| `tests/gui/` | Headless GUI driver and its launcher |
+
+## Model rules
+
+- Every edit pushes a new immutable `State(image, annotations)`. Undo and
+  redo move an index. Never mutate a state or its image.
+- Annotations are in image pixels and render at full resolution.
+- Crop and rotate flatten the annotations into a new base image. Undo still
+  returns to the state where they were separate objects.
+- Redactions apply to everything beneath them, in order. The exported PNG is
+  flat, so redacted pixels are gone from it; keep both filters built on a
+  downscale so they stay irreversible.
+- Composite images are cached per state serial (never by `id()`).
+
+## Text input
+
+The text box is a real `Gtk.TextView` overlaid on the canvas, so input
+methods, dead keys and accented letters work. Enter finishes unless an input
+method is composing (`preedit-changed`). Window actions (copy, paste, undo)
+check `canvas.is_editing_text()` and act on the text instead.
+
+## Testing
+
+- `python3 -m pytest` for the model.
+- `tests/gui/run-headless.sh` for the real window: cage on the headless
+  backend with pixman, its own runtime dir and XDG dirs, a private D-Bus with
+  no service activation (no portals or gvfs can start), no input method, no
+  sound, under `nice`/`ionice`. Never run GUI tests any other way, and never
+  open a window on the desktop.
+- Big build output goes under `~/.local/share/maniculos/work/`, not `/tmp`.

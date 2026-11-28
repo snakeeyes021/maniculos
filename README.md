@@ -1,0 +1,62 @@
+# Maniculos
+
+Screenshot markup for GNOME, from RedFox Labs (`tech.redfoxlabs.Maniculos`).
+
+Open a screenshot from the clipboard, a file, or the command line, mark it
+up, and copy it straight back out. It does exactly this and nothing more:
+
+1. Open from the clipboard, a file, or a path on the command line
+2. Crop and rotate
+3. Pen and highlighter, with colour and size
+4. Arrow and rectangle
+5. Text box
+6. Blur or pixelate (to redact)
+7. Undo and redo
+8. Copy to the clipboard and save as PNG
+
+The name comes from the *manicule* (☞), the pointing hand medieval readers
+drew in the margins to mark what mattered.
+
+## Building and running
+
+Open the folder in GNOME Builder and press Run. Builder uses the Flatpak
+manifest `tech.redfoxlabs.Maniculos.json` (GNOME 50 runtime).
+
+The Flatpak asks only for a display (Wayland, X11 fallback, IPC, GPU). It has
+no access to the home folder or the network: files are opened and saved
+through the file chooser portal.
+
+From a terminal:
+
+```sh
+flatpak run tech.redfoxlabs.Maniculos                       # empty window
+flatpak run --file-forwarding tech.redfoxlabs.Maniculos @@ shot.png @@
+```
+
+## Keyboard
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+V | Paste an image |
+| Ctrl+O | Open an image |
+| Ctrl+C | Copy the result to the clipboard |
+| Ctrl+S | Save as PNG |
+| Ctrl+Z, Ctrl+Shift+Z | Undo, redo |
+| Enter, Shift+Enter | Finish a text box, new line in it |
+| Enter, Escape | Apply or cancel a crop |
+
+## Tests
+
+```sh
+python3 -m pytest              # model tests, no display needed
+tests/gui/run-headless.sh      # drives the real window in a private headless session
+```
+
+The model tests need pytest and PyGObject with pycairo. The GUI run needs
+`cage`, `dbus-run-session` and the `org.gnome.Sdk//50` Flatpak (to compile
+the resource bundle); it writes screenshots to
+`~/.local/share/maniculos/work/screenshots/`.
+
+## Licence
+
+GPL-3.0-or-later. See `COPYING`.
