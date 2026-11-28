@@ -278,8 +278,20 @@ def steps_full(app, win):
             doc.undo()
         check(doc.annotations == () and doc.width == 1600, 'undo all the way to the original')
 
+    def dialogs():
+        app.activate_action('shortcuts', None)
+        dialog = win.get_visible_dialog()
+        check(dialog is not None, 'keyboard shortcuts dialog opens')
+        if dialog is not None:
+            dialog.force_close()
+        app.activate_action('about', None)
+        dialog = win.get_visible_dialog()
+        check(dialog is not None, 'about dialog opens')
+        if dialog is not None:
+            dialog.force_close()
+
     return [empty, paste, pasted, tools, text_editing, annotated, re_edit_text,
-            crop, crop_apply, undo_all]
+            crop, crop_apply, undo_all, dialogs]
 
 
 def steps_open(app, win):
