@@ -55,7 +55,7 @@ class Canvas(Gtk.Overlay):
 
         self._edit_index = None     # index of the Text being re-edited
         self._edit_origin = None    # image point of the text box
-        self._preedit = False
+        self._preedit = ''          # what the input method is composing
 
         self.area = Gtk.DrawingArea()
         self.area.set_hexpand(True)
@@ -463,20 +463,24 @@ class Canvas(Gtk.Overlay):
         return self.text_view.get_visible()
 
     def _on_preedit_changed(self, _view, preedit):
-        self._preedit = bool(preedit)
+        self._preedit = preedit
+        self._size_text_view()
 
-    def _on_text_key(self, _controller, keyval, _keycode, state):
-        if self._preedit:
-            return False  # the input method is still composing
-        if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_ISO_Enter):
-            if state & Gdk.ModifierType.SHIFT_MASK:
-                return False  # Shift+Enter starts a new line
-            self.commit_text()
+    def _on_text_key(self, controller, keyval, _keycode, state):
+        enter = keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_ISO_Enter)
+        if not (enter or keyval == Gdk.KEY_Escape):
+            return False
+        if enter and state & Gdk.ModifierType.SHIFT_MASK:
+            return False  # Shift+Enter starts a new line
+        # The input method sees the key first: one that is composing uses
+        # Enter to commit and Escape to cancel. Some (like m17n's Latin
+        # methods) commit what they hold and pass the key on, and then it
+        # still finishes the box instead of adding a new line.
+        event = controller.get_current_event()
+        if event is not None and self.text_view.im_context_filter_keypress(event):
             return True
-        if keyval == Gdk.KEY_Escape:
-            self.commit_text()
-            return True
-        return False
+        self.commit_text()
+        return True
 
     def _text_size(self):
         return self.document.text_size(self.size_level)
@@ -507,6 +511,10 @@ class Canvas(Gtk.Overlay):
             return
         buf = self.text_view.get_buffer()
         text = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
+        if self._preedit:
+            # Make room for what the input method is composing at the caret.
+            at = buf.get_iter_at_mark(buf.get_insert()).get_offset()
+            text = text[:at] + self._preedit + text[at:]
         size = self._text_size()
         w, h = text_extents(text + 'M', size)
         scale = self._layout()[0]
@@ -600,7 +608,7 @@ class Canvas(Gtk.Overlay):
         self.text_view.set_visible(False)
         self._edit_index = None
         self._edit_origin = None
-        self._preedit = False
+        self._preedit = ''
         self._display_cache = None
         self.area.grab_focus()
         self._emit_state()
