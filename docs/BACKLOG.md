@@ -1,6 +1,6 @@
 # Maniculos backlog
 
-- [ ] **"Mark up" notification button:** lives in the layout helper GNOME Shell extension, not here. It should launch Maniculos with the saved screenshot through the desktop file (`Gio.DesktopAppInfo.launch` with the file), so Flatpak forwards the file through the document portal. Check this end to end once the extension side exists, including the D-Bus activation path.
+- [ ] **"Mark Up" notification button with the Flatpak:** RedFox's layout helper GNOME Shell extension adds a Mark Up button to the screenshot notification. It launches Maniculos through its desktop file with the saved screenshot, and has been tested with Maniculos installed in `/usr`. Check it with the Flatpak, where the file arrives through the document portal.
 - [ ] **Input methods through the compositor:** `tests/gui/run-ime.sh` checks IBus through GTK's `ibus` module. On GNOME, GTK talks to IBus through the compositor instead (the Wayland text-input protocol), which cage cannot provide; check composing, Enter and Escape there by hand.
 - [ ] **Moving or deleting a single annotation:** not in the feature list; only undo removes one. Text boxes can be reopened and edited by clicking them with the text tool.
 - [ ] **Text after crop or rotate:** crop and rotate flatten annotations, so text from before a crop can no longer be reopened for editing (undo still brings it back).

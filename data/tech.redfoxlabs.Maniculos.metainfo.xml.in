@@ -24,6 +24,9 @@
     <name>Matthew Samson (Red Fox Labs)</name>
   </developer>
 
+  <url type="homepage">https://github.com/snakeeyes021/maniculos</url>
+  <url type="vcs-browser">https://github.com/snakeeyes021/maniculos</url>
+
   <translation type="gettext">maniculos</translation>
   <launchable type="desktop-id">tech.redfoxlabs.Maniculos.desktop</launchable>
   <content_rating type="oars-1.1" />
