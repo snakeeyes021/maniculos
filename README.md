@@ -13,7 +13,7 @@
 
 ---
 
-![Maniculos with a settings page marked up: a highlighted name, a boxed email, a pixelated card number, a blurred phone number, a text note, an arrow and a circle around the Save button](docs/screenshots/marked-up.png)
+![Maniculos marking up a screenshot of a GNOME desktop: photos in Files circled, items in a packing list highlighted and circled, an email blurred, notes and an arrow added, and the pen partway through another circle](docs/screenshots/marked-up.png)
 
 **Maniculos** is screenshot markup for GNOME, from RedFox Labs (`tech.redfoxlabs.Maniculos`). It is made for [RedFoxOS](https://github.com/snakeeyes021/redfox-os), where a **Mark Up** button on GNOME's screenshot notification opens the new screenshot in Maniculos, and it runs on any GNOME desktop as a Flatpak.
 
