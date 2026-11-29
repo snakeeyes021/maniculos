@@ -1,6 +1,21 @@
 # Maniculos
 
-Screenshot markup for GNOME, from RedFox Labs (`tech.redfoxlabs.Maniculos`).
+<p align="center">
+  <strong>Quick, easy markup for screenshots on GNOME.</strong>
+</p>
+
+<p align="center">
+  <a href="https://gitlab.gnome.org/GNOME/libadwaita"><img src="https://img.shields.io/badge/GTK%204-Libadwaita-3584e4.svg" alt="GTK 4 / Libadwaita" /></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/License-GPL%203.0-blue.svg" alt="License: GPLv3" /></a>
+  <a href="https://github.com/snakeeyes021/maniculos"><img src="https://img.shields.io/badge/Packaging-Flatpak-orange.svg" alt="Flatpak" /></a>
+  <a href="https://github.com/snakeeyes021/maniculos/releases/latest"><img src="https://img.shields.io/github/v/release/snakeeyes021/maniculos?label=Release" alt="Latest release" /></a>
+</p>
+
+---
+
+![Maniculos with a settings page marked up: a highlighted name, a boxed email, a pixelated card number, a blurred phone number, a text note, an arrow and a circle around the Save button](docs/screenshots/marked-up.png)
+
+**Maniculos** is screenshot markup for GNOME, from RedFox Labs (`tech.redfoxlabs.Maniculos`). It is made for [RedFoxOS](https://github.com/snakeeyes021/redfox-os), where a **Mark Up** button on GNOME's screenshot notification opens the new screenshot in Maniculos, and it runs on any GNOME desktop as a Flatpak.
 
 Open a screenshot from the clipboard, a file, or the command line, mark it
 up, and copy it straight back out. It does exactly this and nothing more:
