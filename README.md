@@ -50,6 +50,7 @@ flatpak run --file-forwarding tech.redfoxlabs.Maniculos @@ shot.png @@
 ```sh
 python3 -m pytest              # model tests, no display needed
 tests/gui/run-headless.sh      # drives the real window in a private headless session
+tests/gui/run-ime.sh           # types through real input methods (needs IBus)
 ```
 
 The model tests need pytest and PyGObject with pycairo. The GUI run needs

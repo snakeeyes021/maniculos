@@ -39,9 +39,12 @@ add tools beyond them (ellipse, line, numbered markers, stickers…).
 ## Text input
 
 The text box is a real `Gtk.TextView` overlaid on the canvas, so input
-methods, dead keys and accented letters work. Enter finishes unless an input
-method is composing (`preedit-changed`). Window actions (copy, paste, undo)
-check `canvas.is_editing_text()` and act on the text instead.
+methods, dead keys and accented letters work. Enter and Escape go to the
+input method first (`im_context_filter_keypress`): while it is composing it
+uses Enter to commit and Escape to cancel. If it does not use the key, Enter
+finishes the box. The box is sized for the committed text plus the preedit.
+Window actions (copy, paste, undo) check `canvas.is_editing_text()` and act
+on the text instead.
 
 ## Testing
 
@@ -51,4 +54,10 @@ check `canvas.is_editing_text()` and act on the text instead.
   no service activation (no portals or gvfs can start), no input method, no
   sound, under `nice`/`ionice`. Never run GUI tests any other way, and never
   open a window on the desktop.
+- `tests/gui/run-ime.sh` types through real input methods (GTK dead keys,
+  then IBus m17n, dead keys and libpinyin) in the same kind of session, with
+  its own IBus daemon on a socket in the private runtime dir. Keys come from
+  a Wayland virtual keyboard inside cage (`tests/gui/vkbd.py`), never from a
+  system-wide tool like ydotool. It refuses to type if the IBus address is
+  not the private one, and exits 77 when IBus is not installed.
 - Big build output goes under `~/.local/share/maniculos/work/`, not `/tmp`.
