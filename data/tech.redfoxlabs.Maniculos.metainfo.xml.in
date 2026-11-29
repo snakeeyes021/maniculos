@@ -42,9 +42,17 @@
   </branding>
 
   <releases>
-    <release version="0.1.0" date="2026-11-28">
+    <release version="0.1.0" date="2026-11-29">
       <description>
-        <p>First release.</p>
+        <p>First release of Maniculos:</p>
+        <ul>
+          <li>Open a screenshot from the clipboard, a file, or the screenshot notification</li>
+          <li>Crop and rotate</li>
+          <li>Pen and highlighter in any colour and size</li>
+          <li>Arrows, rectangles and text</li>
+          <li>Blur or pixelate to hide private details</li>
+          <li>Undo and redo, copy to the clipboard, and save as PNG</li>
+        </ul>
       </description>
     </release>
   </releases>

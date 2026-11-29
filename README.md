@@ -26,6 +26,10 @@ The Flatpak asks only for a display (Wayland, X11 fallback, IPC, GPU). It has
 no access to the home folder or the network: files are opened and saved
 through the file chooser portal.
 
+Each release on the [Releases](https://github.com/snakeeyes021/maniculos/releases)
+page has a Flatpak bundle, `tech.redfoxlabs.Maniculos.flatpak`, which installs
+with `flatpak install --user tech.redfoxlabs.Maniculos.flatpak`.
+
 From a terminal:
 
 ```sh
