@@ -18,7 +18,7 @@
 **Maniculos** is screenshot markup for GNOME, from RedFox Labs (`tech.redfoxlabs.Maniculos`). It is made for [RedFoxOS](https://github.com/snakeeyes021/redfox-os), where a **Mark Up** button on GNOME's screenshot notification opens the new screenshot in Maniculos, and it runs on any GNOME desktop as a Flatpak.
 
 Open a screenshot from the clipboard, a file, or the command line, mark it
-up, and copy it straight back out. It does exactly this and nothing more:
+up, and copy it straight back out. Its tools:
 
 1. Open from the clipboard, a file, or a path on the command line
 2. Crop and rotate

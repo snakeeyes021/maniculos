@@ -4,8 +4,10 @@ Maniculos (`tech.redfoxlabs.Maniculos`) is RedFox Labs' screenshot markup
 app: Python 3, GTK 4, libadwaita, Meson, Flatpak on the GNOME 50 runtime.
 Same layout and release path as Pianola.
 
-**Scope is fixed:** the eight features in `README.md`, and nothing more. Don't
-add tools beyond them (ellipse, line, numbered markers, stickers…).
+**Tool list:** the eight features in `README.md` are the starting tool list.
+It isn't closed, but new tools are added only on request. A good candidate is
+markup people already know from common screenshot and photo tools, not an
+extra like frames, backgrounds or stickers.
 
 **Backlog:** known rough edges and planned work are in `docs/BACKLOG.md`.
 
