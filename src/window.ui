@@ -17,14 +17,20 @@
                 <child type="start">
                   <object class="GtkButton">
                     <property name="icon-name">document-open-symbolic</property>
-                    <property name="tooltip-text" translatable="yes">Open</property>
+                    <property name="tooltip-text" translatable="yes">Open (Ctrl+O)</property>
+                    <accessibility>
+                      <property name="label" translatable="yes">Open</property>
+                    </accessibility>
                     <property name="action-name">win.open</property>
                   </object>
                 </child>
                 <child type="start">
                   <object class="GtkButton">
                     <property name="icon-name">edit-paste-symbolic</property>
-                    <property name="tooltip-text" translatable="yes">Paste</property>
+                    <property name="tooltip-text" translatable="yes">Paste (Ctrl+V)</property>
+                    <accessibility>
+                      <property name="label" translatable="yes">Paste</property>
+                    </accessibility>
                     <property name="action-name">win.paste</property>
                   </object>
                 </child>
@@ -35,14 +41,20 @@
                     <child>
                       <object class="GtkButton">
                         <property name="icon-name">edit-undo-symbolic</property>
-                        <property name="tooltip-text" translatable="yes">Undo</property>
+                        <property name="tooltip-text" translatable="yes">Undo (Ctrl+Z)</property>
+                        <accessibility>
+                          <property name="label" translatable="yes">Undo</property>
+                        </accessibility>
                         <property name="action-name">win.undo</property>
                       </object>
                     </child>
                     <child>
                       <object class="GtkButton">
                         <property name="icon-name">edit-redo-symbolic</property>
-                        <property name="tooltip-text" translatable="yes">Redo</property>
+                        <property name="tooltip-text" translatable="yes">Redo (Ctrl+Shift+Z)</property>
+                        <accessibility>
+                          <property name="label" translatable="yes">Redo</property>
+                        </accessibility>
                         <property name="action-name">win.redo</property>
                       </object>
                     </child>
@@ -54,7 +66,7 @@
                   </object>
                 </property>
                 <child type="end">
-                  <object class="GtkMenuButton">
+                  <object class="GtkMenuButton" id="menu_button">
                     <property name="icon-name">open-menu-symbolic</property>
                     <property name="tooltip-text" translatable="yes">Main Menu</property>
                     <property name="primary">True</property>
@@ -64,13 +76,16 @@
                 <child type="end">
                   <object class="GtkButton">
                     <property name="icon-name">document-save-symbolic</property>
-                    <property name="tooltip-text" translatable="yes">Save As PNG</property>
+                    <property name="tooltip-text" translatable="yes">Save As PNG (Ctrl+S)</property>
+                    <accessibility>
+                      <property name="label" translatable="yes">Save As PNG</property>
+                    </accessibility>
                     <property name="action-name">win.save</property>
                   </object>
                 </child>
                 <child type="end">
                   <object class="GtkButton" id="copy_button">
-                    <property name="tooltip-text" translatable="yes">Copy Image to Clipboard</property>
+                    <property name="tooltip-text" translatable="yes">Copy Image to Clipboard (Ctrl+C)</property>
                     <property name="action-name">win.copy</property>
                     <property name="css-classes">suggested-action</property>
                     <property name="child">
@@ -99,57 +114,97 @@ round</property>
                     <child>
                       <object class="AdwToggle">
                         <property name="name">pen</property>
-                        <property name="icon-name">maniculos-pen-symbolic</property>
+                        <property name="label" translatable="yes">Pen</property>
                         <property name="tooltip" translatable="yes">Pen</property>
+                        <property name="child">
+                          <object class="GtkImage">
+                            <property name="icon-name">maniculos-pen-symbolic</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                     <child>
                       <object class="AdwToggle">
                         <property name="name">highlighter</property>
-                        <property name="icon-name">maniculos-highlighter-symbolic</property>
+                        <property name="label" translatable="yes">Highlighter</property>
                         <property name="tooltip" translatable="yes">Highlighter</property>
+                        <property name="child">
+                          <object class="GtkImage">
+                            <property name="icon-name">maniculos-highlighter-symbolic</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                     <child>
                       <object class="AdwToggle">
                         <property name="name">arrow</property>
-                        <property name="icon-name">maniculos-arrow-symbolic</property>
+                        <property name="label" translatable="yes">Arrow</property>
                         <property name="tooltip" translatable="yes">Arrow</property>
+                        <property name="child">
+                          <object class="GtkImage">
+                            <property name="icon-name">maniculos-arrow-symbolic</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                     <child>
                       <object class="AdwToggle">
                         <property name="name">rectangle</property>
-                        <property name="icon-name">maniculos-rectangle-symbolic</property>
+                        <property name="label" translatable="yes">Rectangle</property>
                         <property name="tooltip" translatable="yes">Rectangle</property>
+                        <property name="child">
+                          <object class="GtkImage">
+                            <property name="icon-name">maniculos-rectangle-symbolic</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                     <child>
                       <object class="AdwToggle">
                         <property name="name">text</property>
-                        <property name="icon-name">maniculos-text-symbolic</property>
+                        <property name="label" translatable="yes">Text</property>
                         <property name="tooltip" translatable="yes">Text</property>
+                        <property name="child">
+                          <object class="GtkImage">
+                            <property name="icon-name">maniculos-text-symbolic</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                     <child>
                       <object class="AdwToggle">
                         <property name="name">blur</property>
-                        <property name="icon-name">maniculos-blur-symbolic</property>
+                        <property name="label" translatable="yes">Blur</property>
                         <property name="tooltip" translatable="yes">Blur</property>
+                        <property name="child">
+                          <object class="GtkImage">
+                            <property name="icon-name">maniculos-blur-symbolic</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                     <child>
                       <object class="AdwToggle">
                         <property name="name">pixelate</property>
-                        <property name="icon-name">maniculos-pixelate-symbolic</property>
+                        <property name="label" translatable="yes">Pixelate</property>
                         <property name="tooltip" translatable="yes">Pixelate</property>
+                        <property name="child">
+                          <object class="GtkImage">
+                            <property name="icon-name">maniculos-pixelate-symbolic</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                     <child>
                       <object class="AdwToggle">
                         <property name="name">crop</property>
-                        <property name="icon-name">maniculos-crop-symbolic</property>
+                        <property name="label" translatable="yes">Crop</property>
                         <property name="tooltip" translatable="yes">Crop</property>
+                        <property name="child">
+                          <object class="GtkImage">
+                            <property name="icon-name">maniculos-crop-symbolic</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                   </object>
@@ -164,6 +219,9 @@ round</property>
                   <object class="GtkButton">
                     <property name="icon-name">maniculos-rotate-left-symbolic</property>
                     <property name="tooltip-text" translatable="yes">Rotate Left</property>
+                    <accessibility>
+                      <property name="label" translatable="yes">Rotate Left</property>
+                    </accessibility>
                     <property name="action-name">win.rotate-left</property>
                     <property name="css-classes">flat</property>
                   </object>
@@ -172,6 +230,9 @@ round</property>
                   <object class="GtkButton">
                     <property name="icon-name">maniculos-rotate-right-symbolic</property>
                     <property name="tooltip-text" translatable="yes">Rotate Right</property>
+                    <accessibility>
+                      <property name="label" translatable="yes">Rotate Right</property>
+                    </accessibility>
                     <property name="action-name">win.rotate-right</property>
                     <property name="css-classes">flat</property>
                   </object>
@@ -194,6 +255,9 @@ round</property>
                     <child>
                       <object class="GtkDropDown" id="size_dropdown">
                         <property name="tooltip-text" translatable="yes">Size</property>
+                        <accessibility>
+                          <property name="label" translatable="yes">Size</property>
+                        </accessibility>
                         <property name="selected">1</property>
                         <property name="css-classes">flat</property>
                         <property name="model">

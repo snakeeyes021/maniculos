@@ -51,7 +51,9 @@ export GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1
 export GTK_IM_MODULE=gtk-im-context-simple QT_IM_MODULE=compose XMODIFIERS=
 export IBUS_ADDRESS=unix:path=/nonexistent
 export SDL_AUDIODRIVER=dummy PULSE_SERVER=unix:/nonexistent PIPEWIRE_REMOTE=none
-export GTK_A11Y=none GDK_DEBUG=no-portals GTK_USE_PORTAL=0 NO_AT_BRIDGE=1
+# GTK's test accessibility backend keeps accessible names in the process so
+# the driver can check them. Like "none", it never talks to AT-SPI or D-Bus.
+export GTK_A11Y=test GDK_DEBUG=no-portals GTK_USE_PORTAL=0 NO_AT_BRIDGE=1
 export GIO_USE_VFS=local GSETTINGS_BACKEND=memory ADW_DISABLE_PORTAL=1
 export PYTHONDONTWRITEBYTECODE=1
 

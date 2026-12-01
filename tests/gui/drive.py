@@ -142,8 +142,151 @@ def shoot(win, name):
     print('SHOT ' + path, flush=True)
 
 
+CONTROL_ROLES = (Gtk.AccessibleRole.BUTTON, Gtk.AccessibleRole.TOGGLE_BUTTON,
+                 Gtk.AccessibleRole.COMBO_BOX, Gtk.AccessibleRole.CHECKBOX,
+                 Gtk.AccessibleRole.RADIO, Gtk.AccessibleRole.SWITCH)
+
+
+def walk(widget):
+    """The widget and all its descendants, popovers included."""
+    yield widget
+    child = widget.get_first_child()
+    while child is not None:
+        yield from walk(child)
+        child = child.get_next_sibling()
+
+
+def visible_text(widget):
+    """Text a screen reader can read from the widget's own content."""
+    for w in walk(widget):
+        if isinstance(w, Gtk.Label) and w.get_text().strip():
+            return w.get_text()
+    return ''
+
+
+def has_name(widget):
+    return (Gtk.test_accessible_has_property(widget, Gtk.AccessibleProperty.LABEL)
+            or Gtk.test_accessible_has_relation(widget, Gtk.AccessibleRelation.LABELLED_BY)
+            or bool(visible_text(widget)))
+
+
+def describe(widget):
+    parent = widget.get_parent()
+    return '%s (role %s, tooltip %r, in %s)' % (
+        type(widget).__name__, widget.get_accessible_role().value_nick,
+        widget.get_tooltip_text(), type(parent).__name__ if parent else None)
+
+
+# Window controls and the header's hidden back button come from GTK and
+# libadwaita, not from Maniculos: report them, but don't fail on them.
+TOOLKIT_OWNED = ('GtkWindowControls', 'AdwBackButton')
+
+
+def toolkit_owned(widget):
+    while widget is not None:
+        if type(widget).__gtype__.name in TOOLKIT_OWNED:
+            return True
+        widget = widget.get_parent()
+    return False
+
+
+def check_accessible_names(root, where):
+    """Every button, toggle, menu button and drop-down has a spoken name."""
+    controls = [w for w in walk(root) if w.get_accessible_role() in CONTROL_ROLES]
+    unnamed = [w for w in controls if not has_name(w)]
+    for w in unnamed:
+        note = ' (toolkit, not checked)' if toolkit_owned(w) else ''
+        print('  no accessible name%s: %s' % (note, describe(w)), flush=True)
+    ours = [w for w in unnamed if not toolkit_owned(w)]
+    check(controls and not ours,
+          '%s: all %d controls have an accessible name' % (where, len(controls)))
+
+
+def tab_cycle(win, start):
+    """Press Tab (through the focus chain) until focus comes back round."""
+    start.grab_focus()
+    seen = [win.get_focus()]
+    for _i in range(200):
+        if not win.child_focus(Gtk.DirectionType.TAB_FORWARD):
+            # Off the end of the chain: Tab wraps to the start.
+            win.set_focus(None)
+            if not win.child_focus(Gtk.DirectionType.TAB_FORWARD):
+                break
+        focus = win.get_focus()
+        if focus is seen[0]:
+            break
+        seen.append(focus)
+    return seen
+
+
+def reaches(chain, widget):
+    """True when Tab lands on the widget itself or inside it."""
+    for w in chain:
+        while w is not None:
+            if w is widget:
+                return True
+            w = w.get_parent()
+    return False
+
+
 def steps_full(app, win):
     canvas = win.canvas
+
+    def accessibility():
+        check(canvas.area.get_accessible_role() == Gtk.AccessibleRole.IMG
+              and Gtk.test_accessible_has_property(canvas.area, Gtk.AccessibleProperty.LABEL)
+              and Gtk.test_accessible_has_property(canvas.area,
+                                                   Gtk.AccessibleProperty.DESCRIPTION),
+              'canvas is an image with a name and a description')
+        check(Gtk.test_accessible_has_property(canvas.text_view, Gtk.AccessibleProperty.LABEL),
+              'text box has an accessible name')
+        check_accessible_names(win, 'window')
+        # Every control Tab should reach: shown, sensitive, outside popovers.
+        # The tool row is a radio group: Tab stops on the chosen tool and the
+        # arrow keys move between tools, so only the chosen one is a target.
+        targets = [w for w in walk(win)
+                   if w.get_accessible_role() in CONTROL_ROLES
+                   and w.is_drawable() and w.is_sensitive()
+                   and w.get_ancestor(Gtk.Popover) is None
+                   and not isinstance(w.get_parent(), (Gtk.MenuButton, Gtk.DropDown))
+                   and not toolkit_owned(w)
+                   and not (w.get_accessible_role() == Gtk.AccessibleRole.RADIO
+                            and isinstance(w, Gtk.ToggleButton) and not w.get_active())]
+        chain = tab_cycle(win, canvas.area)
+        print('  tab order: ' + ' > '.join(
+            (w.get_tooltip_text() or visible_text(w) or type(w).__name__) if w else 'None'
+            for w in chain), flush=True)
+        missed = [w for w in targets if not reaches(chain, w)]
+        for w in missed:
+            print('  Tab never reaches: ' + describe(w), flush=True)
+        check(targets and not missed and reaches(chain, canvas.area),
+              'Tab reaches all %d controls and the canvas' % len(targets))
+        # From the chosen tool, the Right arrow walks through every tool.
+        tools = [w for w in walk(win.tool_group) if isinstance(w, Gtk.ToggleButton)]
+        active = [w for w in tools if w.get_active()]
+        visited = []
+        if active:
+            active[0].grab_focus()
+            visited.append(win.get_focus())
+            for _i in range(len(tools) - 1):
+                win.child_focus(Gtk.DirectionType.RIGHT)
+                visited.append(win.get_focus())
+        check(len(tools) == 8 and all(reaches(visited, w) for w in tools),
+              'arrow keys reach all %d tools' % len(tools))
+        # The colour menu: swatches and Custom are named and reachable.
+        win.color_button.popup()
+
+    def colour_menu():
+        popover = win.color_button.get_popover()
+        check(popover.get_visible(), 'colour menu opens')
+        check_accessible_names(popover, 'colour menu')
+        swatches = [w for w in walk(popover) if isinstance(w, Gtk.Button)]
+        chain = tab_cycle(win, swatches[0])
+        missed = [w for w in swatches if not reaches(chain, w)]
+        check(len(swatches) == 9 and not missed,
+              'Tab reaches all %d colour menu buttons' % len(swatches))
+        win.color_button.popdown()
+        canvas.area.grab_focus()
 
     def empty():
         check(win.stack.get_visible_child_name() == 'empty', 'starts on the empty page')
@@ -322,8 +465,9 @@ def steps_full(app, win):
         if dialog is not None:
             dialog.force_close()
 
-    return [empty, paste, pasted, tools, text_editing, annotated, re_edit_text,
-            crop, crop_apply, re_edit_after_crop_rotate, undo_all, dialogs]
+    return [empty, paste, pasted, accessibility, colour_menu, tools, text_editing,
+            annotated, re_edit_text, crop, crop_apply, re_edit_after_crop_rotate,
+            undo_all, dialogs]
 
 
 def steps_open(app, win):

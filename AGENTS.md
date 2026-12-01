@@ -58,7 +58,9 @@ on the text instead.
   backend with pixman, its own runtime dir and XDG dirs, a private D-Bus with
   no service activation (no portals or gvfs can start), no input method, no
   sound, under `nice`/`ionice`. Never run GUI tests any other way, and never
-  open a window on the desktop.
+  open a window on the desktop. It also fails if a control has no accessible
+  name or can't be reached with Tab; it sets `GTK_A11Y=test`, which keeps
+  accessible labels inside the process and never talks to AT-SPI.
 - `tests/gui/run-ime.sh` types through real input methods (GTK dead keys,
   then IBus m17n, dead keys and libpinyin) in the same kind of session, with
   its own IBus daemon on a socket in the private runtime dir. Keys come from

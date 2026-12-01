@@ -36,11 +36,24 @@ def _hex_to_rgba(value):
     return (rgba.red, rgba.green, rgba.blue, rgba.alpha)
 
 
+def _set_accessible_label(widget, label):
+    widget.update_property([Gtk.AccessibleProperty.LABEL], [label])
+
+
+def _label_menu_button(button, label):
+    """Name a menu button and the toggle button inside it."""
+    _set_accessible_label(button, label)
+    inner = button.get_first_child()
+    if isinstance(inner, Gtk.ToggleButton):
+        _set_accessible_label(inner, label)
+
+
 class ColorSwatch(Gtk.DrawingArea):
     """A small filled circle showing one colour."""
 
     def __init__(self, rgba, size=16):
-        super().__init__()
+        # Only decoration: the button around it carries the colour's name.
+        super().__init__(accessible_role=Gtk.AccessibleRole.PRESENTATION)
         self.rgba = rgba
         self.set_content_width(size)
         self.set_content_height(size)
@@ -70,6 +83,7 @@ class ManiculosWindow(Adw.ApplicationWindow):
     tool_group = Gtk.Template.Child()
     style_box = Gtk.Template.Child()
     crop_box = Gtk.Template.Child()
+    menu_button = Gtk.Template.Child()
     color_button = Gtk.Template.Child()
     size_dropdown = Gtk.Template.Child()
     stack = Gtk.Template.Child()
@@ -101,6 +115,7 @@ class ManiculosWindow(Adw.ApplicationWindow):
         self.tool_group.connect('notify::active-name', self._on_tool_changed)
         self.size_dropdown.connect('notify::selected', self._on_size_changed)
         self._build_color_popover()
+        _label_menu_button(self.menu_button, _('Main Menu'))
 
         keys = Gtk.EventControllerKey()
         keys.connect('key-pressed', self._on_key_pressed)
@@ -122,10 +137,12 @@ class ManiculosWindow(Adw.ApplicationWindow):
     def _build_color_popover(self):
         self.color_swatch = ColorSwatch(self.canvas.color, 18)
         self.color_button.set_child(self.color_swatch)
+        _label_menu_button(self.color_button, _('Colour'))
         grid = Gtk.Grid(column_spacing=6, row_spacing=6)
         grid.add_css_class('color-swatch-grid')
         for i, (value, name) in enumerate(PALETTE):
             button = Gtk.Button(tooltip_text=name)
+            _set_accessible_label(button, name)
             button.add_css_class('flat')
             button.set_child(ColorSwatch(_hex_to_rgba(value), 22))
             button.connect('clicked', self._on_swatch_clicked, value)

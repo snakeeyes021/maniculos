@@ -8,6 +8,7 @@
 annotations, crops and text boxes."""
 
 import math
+from gettext import gettext as _
 
 import cairo
 from gi.repository import Gdk, GLib, Gtk
@@ -57,7 +58,10 @@ class Canvas(Gtk.Overlay):
         self._edit_origin = None    # image point of the text box
         self._preedit = ''          # what the input method is composing
 
-        self.area = Gtk.DrawingArea()
+        self.area = Gtk.DrawingArea(accessible_role=Gtk.AccessibleRole.IMG)
+        self.area.update_property(
+            [Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION],
+            [_('Image'), _('The image being marked up')])
         self.area.set_hexpand(True)
         self.area.set_vexpand(True)
         self.area.set_focusable(True)
@@ -434,6 +438,7 @@ class Canvas(Gtk.Overlay):
 
     def _build_text_view(self):
         view = Gtk.TextView()
+        view.update_property([Gtk.AccessibleProperty.LABEL], [_('Text')])
         view.add_css_class('maniculos-text')
         view.set_wrap_mode(Gtk.WrapMode.NONE)
         view.set_accepts_tab(False)
