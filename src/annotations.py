@@ -10,10 +10,13 @@ Every annotation is an immutable value in image pixel coordinates, so the
 undo history can keep old ones around safely. Each one knows how to draw
 itself onto a Cairo context (``draw``) or, for the redaction filters, how
 to change the pixels of the surface below it (``apply``).
+
+Crop and rotate keep annotations as objects: ``moved`` and ``rotated``
+return a copy in the new image's coordinates.
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import cairo
 import gi
@@ -23,6 +26,7 @@ gi.require_version('PangoCairo', '1.0')
 from gi.repository import Pango, PangoCairo  # noqa: E402
 
 from . import redact  # noqa: E402
+from .geometry import rotate_point, rotate_rect  # noqa: E402
 
 HIGHLIGHTER_ALPHA = 0.4
 TEXT_FONT_FAMILY = 'Sans'
@@ -48,6 +52,14 @@ class Annotation:
 
     def bounds(self):
         """(x, y, w, h) that the annotation covers, in image pixels."""
+        raise NotImplementedError
+
+    def moved(self, dx, dy):
+        """A copy shifted by (dx, dy) image pixels (used by crop)."""
+        raise NotImplementedError
+
+    def rotated(self, clockwise, old_width, old_height):
+        """A copy placed where it lands after the image turns 90 degrees."""
         raise NotImplementedError
 
 
@@ -99,6 +111,13 @@ class Stroke(Annotation):
         pad = self.width
         return (min(xs) - pad, min(ys) - pad,
                 max(xs) - min(xs) + 2 * pad, max(ys) - min(ys) + 2 * pad)
+
+    def moved(self, dx, dy):
+        return replace(self, points=tuple((x + dx, y + dy) for x, y in self.points))
+
+    def rotated(self, clockwise, old_width, old_height):
+        return replace(self, points=tuple(
+            rotate_point(x, y, clockwise, old_width, old_height) for x, y in self.points))
 
 
 @dataclass(frozen=True)
@@ -152,6 +171,15 @@ class Arrow(Annotation):
         return (x - pad, y - pad, abs(self.x2 - self.x1) + 2 * pad,
                 abs(self.y2 - self.y1) + 2 * pad)
 
+    def moved(self, dx, dy):
+        return replace(self, x1=self.x1 + dx, y1=self.y1 + dy,
+                       x2=self.x2 + dx, y2=self.y2 + dy)
+
+    def rotated(self, clockwise, old_width, old_height):
+        x1, y1 = rotate_point(self.x1, self.y1, clockwise, old_width, old_height)
+        x2, y2 = rotate_point(self.x2, self.y2, clockwise, old_width, old_height)
+        return replace(self, x1=x1, y1=y1, x2=x2, y2=y2)
+
 
 @dataclass(frozen=True)
 class Rectangle(Annotation):
@@ -174,6 +202,14 @@ class Rectangle(Annotation):
     def bounds(self):
         pad = self.width
         return (self.x - pad, self.y - pad, self.w + 2 * pad, self.h + 2 * pad)
+
+    def moved(self, dx, dy):
+        return replace(self, x=self.x + dx, y=self.y + dy)
+
+    def rotated(self, clockwise, old_width, old_height):
+        x, y, w, h = rotate_rect((self.x, self.y, self.w, self.h),
+                                 clockwise, old_width, old_height)
+        return replace(self, x=x, y=y, w=w, h=h)
 
 
 def text_font(size):
@@ -225,6 +261,16 @@ class Text(Annotation):
         w, h = text_extents(self.text, self.size)
         return (self.x, self.y, w, h)
 
+    def moved(self, dx, dy):
+        return replace(self, x=self.x + dx, y=self.y + dy)
+
+    def rotated(self, clockwise, old_width, old_height):
+        # Text stays upright: turn its centre and keep the box around it.
+        w, h = text_extents(self.text, self.size)
+        cx, cy = rotate_point(self.x + w / 2.0, self.y + h / 2.0,
+                              clockwise, old_width, old_height)
+        return replace(self, x=cx - w / 2.0, y=cy - h / 2.0)
+
 
 @dataclass(frozen=True)
 class Redaction(Annotation):
@@ -258,3 +304,11 @@ class Redaction(Annotation):
 
     def bounds(self):
         return (self.x, self.y, self.w, self.h)
+
+    def moved(self, dx, dy):
+        return replace(self, x=self.x + dx, y=self.y + dy)
+
+    def rotated(self, clockwise, old_width, old_height):
+        x, y, w, h = rotate_rect((self.x, self.y, self.w, self.h),
+                                 clockwise, old_width, old_height)
+        return replace(self, x=x, y=y, w=w, h=h)

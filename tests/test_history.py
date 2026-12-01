@@ -45,7 +45,8 @@ def test_undo_covers_crop_and_rotate():
     doc.add(Rectangle(5, 5, 10, 10, RED, 2))
     assert doc.crop((10, 10, 40, 30))
     assert (doc.width, doc.height) == (40, 30)
-    assert doc.annotations == ()  # flattened into the cropped image
+    # Still an object, moved into the cropped image's coordinates.
+    assert doc.annotations == (Rectangle(-5, -5, 10, 10, RED, 2),)
     doc.rotate(clockwise=True)
     assert (doc.width, doc.height) == (30, 40)
     doc.undo()

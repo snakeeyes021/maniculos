@@ -31,8 +31,11 @@ extra like frames, backgrounds or stickers.
 - Every edit pushes a new immutable `State(image, annotations)`. Undo and
   redo move an index. Never mutate a state or its image.
 - Annotations are in image pixels and render at full resolution.
-- Crop and rotate flatten the annotations into a new base image. Undo still
-  returns to the state where they were separate objects.
+- Crop and rotate keep annotations as objects, moved into the new image's
+  coordinates (`moved`, `rotated`); text stays upright over the same spot,
+  and marks wholly outside a crop are dropped. Everything up to and
+  including the last redaction is flattened into the new base image first,
+  so redacted pixels never return and the stacking order is unchanged.
 - Redactions apply to everything beneath them, in order. The exported PNG is
   flat, so redacted pixels are gone from it; keep both filters built on a
   downscale so they stay irreversible.

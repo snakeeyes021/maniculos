@@ -57,6 +57,29 @@ def rotate_point_ccw(x, y, old_width):
     return (y, old_width - x)
 
 
+def rotate_point(x, y, clockwise, old_width, old_height):
+    """Where a point lands after the image turns 90 degrees either way."""
+    if clockwise:
+        return rotate_point_cw(x, y, old_height)
+    return rotate_point_ccw(x, y, old_width)
+
+
+def rotate_rect(rect, clockwise, old_width, old_height):
+    """Where an (x, y, w, h) rectangle lands after the image turns 90
+    degrees: its corners turn and width and height swap."""
+    x, y, w, h = rect
+    ax, ay = rotate_point(x, y, clockwise, old_width, old_height)
+    bx, by = rotate_point(x + w, y + h, clockwise, old_width, old_height)
+    return normalize_rect(ax, ay, bx, by)
+
+
+def rects_overlap(a, b):
+    """True if two (x, y, w, h) rectangles share any area."""
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    return ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah
+
+
 def point_in_rect(px, py, rect, margin=0.0):
     x, y, w, h = rect
     return (x - margin <= px <= x + w + margin

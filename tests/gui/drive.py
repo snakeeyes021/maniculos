@@ -264,6 +264,38 @@ def steps_full(app, win):
         check((doc.width, doc.height) == (size[1], size[0]), 'rotated right')
         shoot(win, '05-cropped-rotated.png')
 
+    def re_edit_after_crop_rotate():
+        # Text added above the redactions is still an object after the crop
+        # and rotate, and the text tool reopens it.
+        doc = win.document
+        texts = [(i, a) for i, a in enumerate(doc.annotations) if isinstance(a, Text)]
+        check(len(texts) == 1 and texts[0][1].text == 'Café plan ☞ naïve',
+              'text is still an object after crop and rotate')
+        if not texts:
+            return
+        index, ann = texts[0]
+        x, y, w, h = ann.bounds()
+        check(0 <= x and x + w <= doc.width and 0 <= y and y + h <= doc.height,
+              'rotated text lies inside the image')
+        before = len(doc.annotations)
+        win.tool_group.set_active_name('text')
+        drag(canvas, [(x + w / 2, y + h / 2)])
+        buf = canvas.text_view.get_buffer()
+        shown = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
+        check(canvas.is_editing_text() and canvas._edit_index == index
+              and shown == 'Café plan ☞ naïve',
+              'clicking the text after crop and rotate reopens it with its text')
+        shoot(win, '05b-text-reopened-after-rotate.png')
+        buf.set_text('Café plan ☞ naïve!')
+        canvas.commit_text()
+        edited = doc.annotations[index]
+        check(len(doc.annotations) == before and edited.text.endswith('!')
+              and (edited.x, edited.y) == (ann.x, ann.y),
+              'edit after crop and rotate replaces the text in place')
+        win.activate_action('win.undo', None)
+        check(doc.annotations[index] == ann, 'undo brings back the text before the edit')
+        win.tool_group.set_active_name('pen')
+
     def undo_all():
         doc = win.document
         win.activate_action('win.undo', None)
@@ -291,7 +323,7 @@ def steps_full(app, win):
             dialog.force_close()
 
     return [empty, paste, pasted, tools, text_editing, annotated, re_edit_text,
-            crop, crop_apply, undo_all, dialogs]
+            crop, crop_apply, re_edit_after_crop_rotate, undo_all, dialogs]
 
 
 def steps_open(app, win):

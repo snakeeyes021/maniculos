@@ -10,9 +10,11 @@ Each edit makes a new immutable ``State`` (base image plus a tuple of
 annotations). Undo and redo just move along the list of states, so they
 cover every kind of edit the same way, crop and rotate included.
 
-Crop and rotate flatten the annotations into the new base image. Nothing is
-lost by that: undo steps back to the state before, where the annotations
-are still separate objects.
+Crop and rotate keep annotations as objects, moved into the new image's
+coordinates, so text can still be reopened for editing. The exception is
+redaction: everything up to and including the last redaction is flattened
+into the new base image first, so redacted pixels never come back and the
+marks above a redaction still draw over it in the same order.
 """
 
 import io
@@ -22,7 +24,7 @@ from dataclasses import dataclass, field
 
 import cairo
 
-from .geometry import clamp_rect
+from .geometry import clamp_rect, rects_overlap
 
 MAX_HISTORY = 100
 
@@ -176,21 +178,24 @@ class Document:
         x, y, w, h = clamped
         if (x, y, w, h) == (0, 0, self.width, self.height):
             return False
-        flat = self.composite()
+        base, kept = self._split_at_redactions()
         out = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
         cr = cairo.Context(out)
         cr.set_operator(cairo.OPERATOR_SOURCE)
-        cr.set_source_surface(flat, -x, -y)
+        cr.set_source_surface(base, -x, -y)
         cr.paint()
         out.flush()
-        state = State(out, ())
-        self._push(state, out)
+        # Marks wholly outside the new image are dropped; the rest move.
+        crop_rect = (x, y, w, h)
+        kept = tuple(a.moved(-x, -y) for a in kept
+                     if rects_overlap(a.bounds(), crop_rect))
+        self._push(State(out, kept))
         return True
 
     def rotate(self, clockwise=True):
         """Turn the image 90 degrees."""
-        flat = self.composite()
-        w, h = flat.get_width(), flat.get_height()
+        base, kept = self._split_at_redactions()
+        w, h = base.get_width(), base.get_height()
         out = cairo.ImageSurface(cairo.FORMAT_ARGB32, h, w)
         cr = cairo.Context(out)
         if clockwise:
@@ -200,10 +205,30 @@ class Document:
             cr.translate(0, w)
             cr.rotate(-math.pi / 2)
         cr.set_operator(cairo.OPERATOR_SOURCE)
-        cr.set_source_surface(flat, 0, 0)
+        cr.set_source_surface(base, 0, 0)
         cr.paint()
         out.flush()
-        self._push(State(out, ()), out)
+        kept = tuple(a.rotated(clockwise, w, h) for a in kept)
+        self._push(State(out, kept))
+
+    def _split_at_redactions(self):
+        """The image to crop or rotate, and the annotations to keep as
+        objects on top of it.
+
+        A redaction is flattened into the image together with everything
+        drawn before it, so the pixels it hides are gone from the new base
+        image and cannot return. Only the marks above the last redaction
+        stay as objects.
+        """
+        state = self.state
+        last = -1
+        for index, annotation in enumerate(state.annotations):
+            if annotation.is_filter:
+                last = index
+        if last < 0:
+            return state.image, state.annotations
+        below = State(state.image, state.annotations[:last + 1])
+        return render(below), state.annotations[last + 1:]
 
     def undo(self):
         if self.can_undo():
