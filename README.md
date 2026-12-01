@@ -60,9 +60,12 @@ flatpak run --file-forwarding tech.redfoxlabs.Maniculos @@ shot.png @@
 | Ctrl+O | Open an image |
 | Ctrl+C | Copy the result to the clipboard |
 | Ctrl+S | Save as PNG |
-| Ctrl+Z, Ctrl+Shift+Z | Undo, redo |
+| Ctrl+Z | Undo |
+| Ctrl+Shift+Z, Ctrl+Y | Redo |
 | Enter, Shift+Enter | Finish a text box, new line in it |
 | Enter, Escape | Apply or cancel a crop |
+| Ctrl+? | Keyboard shortcuts |
+| Ctrl+Q | Quit |
 
 ## Tests
 
@@ -70,12 +73,27 @@ flatpak run --file-forwarding tech.redfoxlabs.Maniculos @@ shot.png @@
 python3 -m pytest              # model tests, no display needed
 tests/gui/run-headless.sh      # drives the real window in a private headless session
 tests/gui/run-ime.sh           # types through real input methods (needs IBus)
+meson setup _build && meson test -C _build   # validates the desktop, metainfo and schema files
 ```
 
 The model tests need pytest and PyGObject with pycairo. The GUI run needs
 `cage`, `dbus-run-session` and the `org.gnome.Sdk//50` Flatpak (to compile
 the resource bundle); it writes screenshots to
 `~/.local/share/maniculos/work/screenshots/`.
+
+## Translating
+
+Maniculos uses gettext. To start a new language:
+
+```sh
+meson setup _build
+meson compile -C _build maniculos-pot     # refresh po/maniculos.pot
+meson compile -C _build maniculos-update-po
+```
+
+Copy `po/maniculos.pot` to `po/<code>.po` (for example `po/de.po`), translate
+it, and add the code to `po/LINGUAS`. Any new source file with translatable
+strings goes in `po/POTFILES.in`; the tests check that list.
 
 ## Licence
 
